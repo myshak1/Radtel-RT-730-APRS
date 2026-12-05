@@ -6,7 +6,7 @@ by SP2KMO
 - `730Step improvement.BIN`, version `:250731X` (2025-07-31), SHA-256 `358970c5aa86af42e4a722d11804dfb8779c3950a8fd6a5574a35025eee9a995`.
 - Plain, unencrypted 8051 image from 0x0000, 58,160 bytes (ends at 0xE330). Keil C51, register bank 0, initial SP 0xC9, reset `LJMP 0xACD2`.
 - Vectors: 0x0B Timer0 → 0x6BF4 (reload 0x63C0 at 4 MHz = 10 ms tick), 0x5B → 0x86E6, 0x7B → 0xDAA5.
-- Application flash is safe up to **0xF7FF** (the last 2 KB hold the bootloader). The add-on occupies 0xE330–0xF295.
+- Application flash is safe up to **0xF7FF** (the last 2 KB hold the bootloader). The add-on occupies 0xE330–0xF1EE.
 
 ## Patches applied by `tools/patch.py`
 | Address | Original | New | Purpose |

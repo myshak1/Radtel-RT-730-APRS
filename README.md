@@ -2,15 +2,13 @@
 
 **by SP2KMO**
 
-An add-on for the stock **Radtel RT-730** firmware (`730Step improvement.BIN`, version **v250731**) that adds **APRS** to the radio: position beacon transmission, a setup menu for callsign and position, and an **APRS receiver/decoder** with a station list and a pop-up notification on the main screen.
+An add-on for the stock **Radtel RT-730** firmware (`730Step improvement.BIN`, version **v250731**) that adds **APRS** to the radio: position beacon transmission, a setup menu for callsign and position, and an **APRS receiver/decoder** with a list of heard stations.
 
 Tested on the radio (beacon TX, setup menu, RX decoding).
 
-| Station list (Menu → APRS RX) | Pop-up on the main screen |
-|---|---|
-| ![station list](docs/img/rx_list.png) | ![pop-up](docs/img/rx_popup.png) |
+![Station list (Menu → APRS RX)](docs/img/rx_list.png)
 
-*(emulator screenshots with test frames)*
+*Station list (Menu → APRS RX), emulator screenshot with test frames*
 
 ---
 
@@ -29,7 +27,7 @@ Tested on the radio (beacon TX, setup menu, RX decoding).
 - **The default callsign is SP2KMO-7 — enter your own callsign before transmitting!**
 
 ### APRS receive (RX)
-- The decoder runs in the background all the time. Every received frame with a valid FCS is shown for **8 s** at the bottom of the main screen: `RX:` + callsign + the beginning of the packet text.
+- The decoder runs in the background all the time; every received frame with a valid FCS is stored. The main screen is not touched.
 - **Menu → "APRS RX"** (item 12, formerly *DQT Hop*) shows the last heard callsign; **MENU** opens the list of the **last 4 stations** (newest on top, no duplicates, up to 49 characters of text each) with a packet counter. The list updates live. **EXIT** returns.
 - Small 5×7 font (26 columns × 16 lines).
 - Reception uses the built-in FSK modem of the **BK4819** as a Bell 202 bit slicer; HDLC/AX.25 decoding and the CRC check are done in software.
@@ -42,8 +40,8 @@ Tested on the radio (beacon TX, setup menu, RX decoding).
 
 ## Flashing
 
-Ready-to-flash image: [`release/RT730_T7_APRS_RX_250731.BIN`](release/RT730_T7_APRS_RX_250731.BIN)
-(62,102 bytes, SHA-256 `389dd7fae4608f1e4a6aa67cb101eca6d4cdfb7711fa9cb36d7c55e17e64ec61`).
+Ready-to-flash image: [`release/RT730_T8_APRS_RX_250731.BIN`](release/RT730_T8_APRS_RX_250731.BIN)
+(61,935 bytes, SHA-256 `bd86696c141f46c17e47cc8ac7c9370d6a112db50205743409a715b0a86e9753`).
 
 1. Programming cable (see below) on a port **COM1–COM9** — the updater does not list higher port numbers; renumber the port in Device Manager if needed.
 2. Run the vendor's `RT730 Update tool.exe` (shipped with the Radtel firmware package). Gear icon "端口" → select the port; "文件导入" → select the `.BIN` file.
@@ -83,7 +81,7 @@ The original firmware is not included in this repository — get it from the man
 ### Tests (8051 emulator)
 ```sh
 python3 test/test_t5.py build/RT730_APRS.BIN   # TX (decoded with atest), setup editor, EEPROM, boot
-python3 test/test_t7.py build/RT730_APRS.BIN   # RX: BK4819 FSK model + ST7735 LCD model -> build/rx_*.png
+python3 test/test_t7.py build/RT730_APRS.BIN   # RX: BK4819 FSK model + ST7735 LCD model -> build/rx_list.png
 ```
 
 ## Repository layout

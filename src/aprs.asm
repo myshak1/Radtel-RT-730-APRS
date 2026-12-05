@@ -930,7 +930,6 @@ saved_txt:
 ; =====================================================================
 BK_READ   = 0xBAA9      ; R7=reg -> R6=hi, R7=lo
 BK_WR2    = 0xDB64      ; BK_WRITE after its first three instructions
-MAIN_DRAW = 0x7F7C      ; firmware main screen repaint
 LCD_CMD   = 0xE1A7      ; R7 (only A clobbered)
 LCD_DAT   = 0xE274      ; R7 (only A clobbered)
 TICK      = 0x0C3F      ; free-running 10 ms counter (Timer0 ISR)
@@ -950,10 +949,10 @@ V_ACC   = 0x0FF2
 V_BITC  = 0x0FF3
 V_LEN   = 0x0FF4
 V_LASTT = 0x0FF5
-V_POPT  = 0x0FF6        ; popup timer, 10 ms ticks (lo, hi)
+V_POPT  = 0x0FF6        ; (unused)
 V_CNT   = 0x0FF8        ; packets decoded (lo, hi)
 V_IDLE  = 0x0FFA        ; ticks since last sync / config (lo, hi)
-V_FLAGS = 0x0FFC        ; b0 new packet, b1 list open, b2 receiving, b3 popup shown,
+V_FLAGS = 0x0FFC        ; b0 new packet, b1 list open, b2 receiving, b3 (unused),
                         ; b4 own BK4819 writes, b5 config dirty, b6 DTMF irq pending
 V_MAGIC = 0x0FFD
 V_STH   = 0x0FFE        ; last REG_02 status (hi, lo)
@@ -961,7 +960,6 @@ V_STH   = 0x0FFE        ; last REG_02 status (hi, lo)
 MENUFLAG = 0x34         ; bit 0x26.4 menu active
 EDITFLAG = 0x29         ; bit 0x25.1 value edit
 MODEFLAG = 0x58         ; bit 0x2B.0 other mode
-POPUP_T  = 800          ; 8 s
 
 ; ---- V_FLAGS helpers (A destroyed) ------------------------------------
 fl_or:  push    ACC                 ; V_FLAGS |= A
@@ -1554,54 +1552,7 @@ rh_cfg: mov     dptr, #V_R30+1      ; only while the chip is in RX
         anl     a, #0x03
         cjne    a, #0x01, rh_pop
         lcall   aprs_config
-rh_pop: ; popup timer
-        mov     dptr, #V_FLAGS
-        movx    a, @dptr
-        jnb     0xE3, rh_new
-        mov     dptr, #V_POPT
-        movx    a, @dptr
-        clr     c
-        subb    a, r6
-        movx    @dptr, a
-        inc     dptr
-        movx    a, @dptr
-        subb    a, #0
-        movx    @dptr, a
-        jnc     rh_new
-        mov     a, #0xF7            ; expired
-        lcall   fl_and
-        lcall   on_main
-        jc      rh_new
-        lcall   MAIN_DRAW
-rh_new: mov     dptr, #V_FLAGS
-        movx    a, @dptr
-        jnb     0xE0, rh_end
-        lcall   on_main
-        jc      rh_end
-        mov     a, #0xFE
-        lcall   fl_and
-        mov     a, #0x08
-        lcall   fl_or
-        mov     dptr, #V_POPT
-        mov     a, #<POPUP_T
-        movx    @dptr, a
-        inc     dptr
-        mov     a, #>POPUP_T
-        movx    @dptr, a
-        ljmp    popup_draw
-rh_end: ret
-
-; C = 0 when the main screen is showing
-on_main:
-        setb    c
-        jb      MENUFLAG, om_r
-        jb      EDITFLAG, om_r
-        jb      MODEFLAG, om_r
-        mov     dptr, #V_FLAGS
-        movx    a, @dptr
-        jb      0xE1, om_r
-        clr     c
-om_r:   ret
+rh_pop: ret
 
 ; ---- small font: 5x7 glyphs in 6x8 cells, straight to the LCD SPI -------
 spi_b:  mov     0xED, #0
@@ -1754,40 +1705,6 @@ sputs_c:
         mov     r2, dph
         mov     r1, dpl
         sjmp    sputs
-
-; ---- popup on the main screen (y 110..127) --------------------------
-popup_draw:
-        mov     0x55, #0
-        mov     0x56, #0
-        mov     r7, #0
-        mov     r5, #110
-        mov     r3, #18
-        lcall   FILL
-        mov     b, #1
-        lcall   set_col
-        mov     dptr, #rx_tag
-        mov     r5, #2
-        mov     r4, #111
-        mov     r0, #3
-        lcall   sputs_c
-        mov     b, #2
-        lcall   set_col
-        mov     r3, #0x01
-        mov     r2, #>ST
-        mov     r1, #<ST
-        mov     r5, #20
-        mov     r4, #111
-        mov     r0, #10
-        lcall   sputs
-        mov     b, #0
-        lcall   set_col
-        mov     r3, #0x01
-        mov     r2, #>ST
-        mov     r1, #<ST+10
-        mov     r5, #2
-        mov     r4, #120
-        mov     r0, #26
-        ljmp    sputs
 
 ; ---- RX list screen (menu item 12) --------------------------------------
 rx_list:
@@ -1995,8 +1912,6 @@ scol:   .db 0xFF,0xFF, 0x00,0x00     ; 0 white
         .db 0x07,0xFF, 0x00,0x00     ; 2 cyan
         .db 0x84,0x10, 0x00,0x00     ; 3 grey
 pow10:  .db >10000,<10000, >1000,<1000, >100,<100, >10,<10, >1,<1
-rx_tag: .ascii "RX:"
-        .db 0
 rx_title:
         .ascii "APRS RX  pkts:"
         .db 0

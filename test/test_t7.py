@@ -139,22 +139,18 @@ chip.stream = []
 for fr, bad in zip(frames, corrupt): chip.stream += stream_for(fr, bad)
 chip.stream += [random.getrandbits(1) for _ in range(2000)]
 
-maxsteps = 0; tick = 0; popups = []
-popup_snaps = []
+maxsteps = 0
+lcd_bytes = [0]
+ob = lcd.byte
+lcd.byte = lambda dc, v: (lcd_bytes.__setitem__(0, lcd_bytes[0] + 1), ob(dc, v))
 while chip.pos < len(chip.stream):
     chip.advance(12)                       # 10 ms at 1200 bd
     cpu.xram[0x0C3F] = (cpu.xram[0x0C3F] + 1) & 0xFF
-    before = cpu.xram[0x0FF8]
     st = call(cpu, SYM['main_hook']); maxsteps = max(maxsteps, st)
-    if cpu.xram[0x0FFC] & 0x08 and not popup_snaps or (popup_snaps and cpu.xram[0x0FF8] != popup_snaps[-1][0]):
-        if cpu.xram[0x0FFC] & 0x08: popup_snaps.append((cpu.xram[0x0FF8], lcd.fb.copy()))
 print('[RX] packets decoded:', cpu.xram[0x0FF8], ' max steps per poll:', maxsteps, ' overflow:', getattr(chip, 'overflow', False))
-for s in station_list(cpu): print('   ', s)
-print('[RX] main redraws:', cpu.log.count('MAIN_DRAW'), ' flags %02X' % cpu.xram[0x0FFC])
-for _ in range(850):
-    cpu.xram[0x0C3F] = (cpu.xram[0x0C3F] + 1) & 0xFF; chip.advance(12); call(cpu, SYM['main_hook'])
-print('[POPUP] after 8.5 s: redraws', cpu.log.count('MAIN_DRAW'), ' flags %02X' % cpu.xram[0x0FFC])
-Image.fromarray(popup_snaps[-1][1]).resize((640, 512), Image.NEAREST).save(os.path.join(BUILD, 'rx_popup.png'))
+for s_ in station_list(cpu): print('   ', s_)
+print('[RX] main screen untouched: LCD bytes %d, redraws %d' % (lcd_bytes[0], cpu.log.count('MAIN_DRAW')))
+lcd.byte = ob
 
 # firmware rewrites FSK regs (e.g. RX setup with DTMF irq) -> dirty -> reconfig
 chip.writes.clear()
@@ -214,7 +210,7 @@ cpu.stubs[0x2D55] = lambda c: (_ for _ in ()).throw(Halt())
 call(cpu, SYM['aprs_rx_value'])
 print('[VALUE]', shown)
 
-# ---- stack depth: worst case through service path + popup
+# ---- stack depth: worst case through service path
 mx = [0]
 op = cpu.push
 def push(v):

@@ -41,6 +41,6 @@ Source: https://github.com/nsnw/uv-k5-aprs
 
 ## Radtel RT-730 firmware
 
-`release/RT730_T7_APRS_RX_250731.BIN` contains the manufacturer's original
+`release/RT730_T8_APRS_RX_250731.BIN` contains the manufacturer's original
 firmware image (v250731) with this add-on applied. The original firmware remains
 the property of its manufacturer.
