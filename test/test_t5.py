@@ -6,7 +6,7 @@ FW = open(sys.argv[1], 'rb').read()
 import re
 SYM = {}
 for line in open(os.path.join(BUILD, 'aprs.sym')):
-    m = re.match(r'\s*\d+\s+(\w+)\s+([0-9A-F]{6})\s+R', line)
+    m = re.match(r'\s*[0-9A-F]+\s+(\w+)\s+([0-9A-F]{6})\s+R', line)
     if m: SYM[m.group(1)] = int(m.group(2), 16)
 CFG = 0x0E00
 EEPROM = bytearray(b'\xFF' * 0x2000)
@@ -29,6 +29,12 @@ def base_cpu():
     cpu.stubs[0xC686] = ee_read
     cpu.stubs[0xCD7E] = ee_write
     cpu.log = []
+    ow = cpu.wr
+    def wr(a, v):
+        ow(a, v)
+        if a == 0xEE: cpu.sfr[0xED] |= 0x80               # LCD SPI: always ready
+    cpu.wr = wr
+    cpu.stubs[0xD9BA] = lambda c: c.setR(7, 0xFF)       # SPI flash: erased
     def sentinel(c): raise Halt()
     cpu.stubs[0xFFF0] = sentinel
     return cpu

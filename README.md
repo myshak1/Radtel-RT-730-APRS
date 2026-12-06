@@ -8,7 +8,7 @@ A modified firmware for the **Radtel RT-730** handheld. It is the stock Radtel f
 - **a new menu**: an icon grid of categories (in the style of the Kenwood TH-D75), lists with the current values, and new screens for changing values;
 - **an FM broadcast radio icon** in the menu.
 
-All stock functions of the radio stay as they were. Version **v1.2** has been tested on the radio.
+All stock functions of the radio stay as they were. The start screen shows "by SP2KMO" under the Radtel logo. Version **v1.2** has been tested on the radio.
 
 <table>
 <tr>
@@ -161,7 +161,7 @@ python3 tools/patch.py "730Step improvement.BIN" build/RT730_APRS.BIN
 | File | SHA-256 |
 |---|---|
 | `RT730-APRS-v1.2-STEP1-installer.BIN` | `f92a7327bd875219542690ff760e72328e55ef13c840695a7a3def507528be93` |
-| `RT730-APRS-v1.2-STEP2-firmware.BIN` | `c0bd7bf96f73f84a364fb5f3bb6f2f78b220d57c985d2b7ac53f5052b136bb62` |
+| `RT730-APRS-v1.2-STEP2-firmware.BIN` | `7726e304e1eb5b6f8e002d9fde3fdaf30da1eaa1553499838c8dc3b3dc35c146` |
 
 ### Tests (8051 emulator)
 Tests also need `numpy`, `soundfile` and optionally Dire Wolf (`atest`). Set `RT730_FLASH` to a dump of the radio's data memory for tests that draw the stock text; without it an erased memory is assumed.

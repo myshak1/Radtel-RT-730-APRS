@@ -34,6 +34,7 @@ by SP2KMO
 | 0xE1A7 / 0xE274 / 0xE019 / 0x000E / 0xAB29 | `ljmp h_…` | LCD output skipped while capturing |
 | 0x4162 | `sjmp 0x4158` | editor titles always English (the Chinese name table 0x06B0–0x0888 holds add-on code) |
 | 0x5540 | `ljmp h_5540` | FM radio + DualWatch: no channel watch when SQL (XDATA 0x0249) = 0 (squelch always open would stop FM at once) |
+| 0xB19D | `ljmp boot_by` | start screen: bold "by SP2KMO" bitmap under the logo, then the logo's 1.5 s delay |
 | 0xB953 | `lcall ms_key` | main screen: EXIT turns the FM radio off (else 0x5350) |
 | 0x0A0F | "FM DualWatch" | item 30 (was FM-RX): listen to the channel while the FM broadcast radio plays (XDATA 0x0242 bit3, tested at 0x5540) |
 | 0x4080–0x4090, 0x2AD8, 0x2D09 | colours / position | editor title white on red at (4, 19); selected option black on yellow |
