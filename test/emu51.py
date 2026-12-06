@@ -212,8 +212,20 @@ class CPU:
         if op == 0x14: self.A = self.A - 1; self.pc = pc + 1; return
         if 0x08 <= op <= 0x0F: self.setR(op - 0x08, self.R(op - 0x08) + 1); self.pc = pc + 1; return
         if 0x18 <= op <= 0x1F: self.setR(op - 0x18, self.R(op - 0x18) - 1); self.pc = pc + 1; return
+        if op in (0x06, 0x07): r = self.R(op - 0x06); self.iram[r] = (self.iram[r] + 1) & 0xFF; self.pc = pc + 1; return
+        if op in (0x16, 0x17): r = self.R(op - 0x16); self.iram[r] = (self.iram[r] - 1) & 0xFF; self.pc = pc + 1; return
         if op == 0x05: self.wr(b1, self.rd(b1) + 1); self.pc = pc + 2; return
         if op == 0x15: self.wr(b1, self.rd(b1) - 1); self.pc = pc + 2; return
+        if op == 0xD4:   # DA A
+            a = self.A; c = self.C
+            if (a & 0x0F) > 9 or (self.PSW & 0x40):
+                a += 6
+                if a > 0xFF: c = 1
+                a &= 0x1FF
+            if (a >> 4) > 9 or c:
+                a += 0x60
+                if a > 0xFF: c = 1
+            self.A = a & 0xFF; self.C = c; self.pc = pc + 1; return
         if op == 0xA4:
             r = self.A * self.B; self.A = r & 0xFF; self.B = r >> 8
             self.C = 0; self.PSW = (self.PSW & ~0x04) | (0x04 if r > 255 else 0); self.pc = pc + 1; return

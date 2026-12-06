@@ -79,7 +79,7 @@ tx_test(custom, 'custom')
 
 # ---------------------------------------------------------------- editor test
 UP, DN, MENU, EXIT = 0x18, 0x17, 0x0C, 0x0E
-def digit(n): return 0x0A if n == 0 else n
+def digit(n): return n + 1          # key codes: '0' = 0x01, '1'..'9' = 0x02..0x0A
 def run_editor(presses, start_cfg=None):
     cpu = base_cpu()
     if start_cfg: cpu.xram[CFG:CFG+len(start_cfg)] = start_cfg

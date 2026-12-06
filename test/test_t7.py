@@ -13,6 +13,10 @@ for line in open(os.path.join(BUILD, 'aprs.sym')):
     m = re.match(r'\s*\d+\s+(\w+)\s+([0-9A-F]{6})\s+R', line)
     if m: SYM[m.group(1)] = int(m.group(2), 16)
 random.seed(7)
+FLASH = bytearray(b'\xff' * 0x200000)
+if os.environ.get('NOPACK') is None:
+    pk = open(os.path.join(BUILD, 'pack.bin'), 'rb').read()
+    FLASH[0x1F0000:0x1F0000 + len(pk)] = pk
 
 class LCD:
     def __init__(s):
@@ -97,6 +101,20 @@ def make_cpu(chip, lcd):
     cpu.stubs[0x7F7C] = lambda c: c.log.append('MAIN_DRAW')
     cpu.stubs[0xE302] = lambda c: None
     cpu.stubs[0xFFF0] = lambda c: (_ for _ in ()).throw(Halt())
+    # SPI flash model (bit-banged byte exchange 0xD9BA): READ 0x03 + 24-bit address
+    spi = {'st': 'idle', 'a': 0, 'n': 0}
+    def spix(c):
+        v = c.R(7)
+        if spi['st'] == 'addr':
+            spi['a'] = (spi['a'] << 8) | v; spi['n'] += 1
+            if spi['n'] == 3: spi['st'] = 'data'
+            c.setR(7, 0xFF); return
+        if v == 0x03:
+            spi.update(st='addr', a=0, n=0); c.setR(7, 0xFF); return
+        if spi['st'] == 'data':
+            c.setR(7, FLASH[spi['a'] % len(FLASH)]); spi['a'] += 1; return
+        c.setR(7, 0xFF)
+    cpu.stubs[0xD9BA] = spix
     return cpu
 
 def call(cpu, addr, max_steps=5_000_000):

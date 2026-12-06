@@ -1,6 +1,6 @@
 # Third-party notices
 
-## Adafruit GFX Library — `glcdfont.c` (5×7 font, used in `src/aprs.asm` as `font5x7`)
+## Adafruit GFX Library — `glcdfont.c` (5×7 font, stored in the data pack as `tools/assets/font5x7.bin`)
 
     Software License Agreement (BSD License)
     
